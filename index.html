@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+
+    <title>SIPATEN PRO | Portal Petak Terminal</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+    <!-- ========================= LOGIN ========================= -->
+    <section id="loginPage" class="auth-page">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <div class="auth-logo-icon">
+                    <i class="fa-solid fa-store"></i>
+                </div>
+                <div>
+                    <h1>SIPATEN PRO</h1>
+                    <p>Sistem Informasi Pengelolaan Petak Terminal</p>
+                </div>
+            </div>
+
+            <div class="auth-alert">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Masuk sebagai admin/petugas untuk mengelola data petak dan pembayaran.</span>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+                <label for="username">Username</label>
+                <div class="input-icon">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="username" placeholder="Masukkan username" autocomplete="username" required>
+                </div>
+
+                <label for="password">Password</label>
+                <div class="input-icon">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" placeholder="Masukkan password" autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    Masuk Portal
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ========================= APP ========================= -->
+    <div id="app" class="app-shell hidden">
+        <aside id="sidebar" class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div>
+                    <h2>SIPATEN</h2>
+                    <span>PRO PORTAL</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu" aria-label="Menu utama">
+                <button type="button" class="nav-link active" data-page="dashboardPage">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </button>
+
+                <button type="button" class="nav-link" data-page="denahPage">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>Denah Petak</span>
+                </button>
+
+                <button type="button" class="nav-link" data-page="petakPage">
+                    <i class="fa-solid fa-store"></i>
+                    <span>Data Petak</span>
+                </button>
+
+                <button type="button" class="nav-link" data-page="bayarPage">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                    <span>Pembayaran</span>
+                </button>
+
+                <button type="button" class="nav-link" data-page="riwayatPage">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Riwayat</span>
+                </button>
+
+                <button type="button" class="nav-link" data-page="penunggakPage">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Penunggak</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-user">
+                <div class="avatar">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div>
+                    <strong id="sidebarNama">Petugas</strong>
+                    <span id="sidebarRole">USER</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="btnToggleSidebar" class="icon-btn mobile-only" aria-label="Buka menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div>
+                        <h1 id="pageTitle">Dashboard</h1>
+                        <p id="tanggalHari">-</p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <button type="button" id="btnRefresh" class="icon-btn" title="Refresh data">
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+
+                    <button type="button" id="btnDarkMode" class="icon-btn" title="Mode gelap/terang">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+
+                    <button type="button" id="btnLogout" class="btn btn-danger-soft">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        Logout
+                    </button>
+                </div>
+            </header>
+
+            <!-- ========================= DASHBOARD ========================= -->
+            <section id="dashboardPage" class="page active-page">
+                <div class="page-heading">
+                    <div>
+                        <h2>Dashboard Operasional</h2>
+                        <p>Ringkasan status petak, pembayaran, dan pendapatan.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card total">
+                        <div class="stat-icon"><i class="fa-solid fa-border-all"></i></div>
+                        <span>Total Petak</span>
+                        <strong id="totalPetak">0</strong>
+                    </article>
+
+                    <article class="stat-card terisi">
+                        <div class="stat-icon"><i class="fa-solid fa-store"></i></div>
+                        <span>Terisi</span>
+                        <strong id="jumlahTerisi">0</strong>
+                    </article>
+
+                    <article class="stat-card kosong">
+                        <div class="stat-icon"><i class="fa-regular fa-square"></i></div>
+                        <span>Kosong</span>
+                        <strong id="jumlahKosong">0</strong>
+                    </article>
+
+                    <article class="stat-card bayar">
+                        <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <span>Membayar Bulan Ini</span>
+                        <strong id="jumlahBayar">0</strong>
+                    </article>
+
+                    <article class="stat-card belum">
+                        <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                        <span>Belum Bayar</span>
+                        <strong id="jumlahBelum">0</strong>
+                    </article>
+
+                    <article class="stat-card tunggak">
+                        <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <span>Menunggak</span>
+                        <strong id="jumlahTunggak">0</strong>
+                    </article>
+
+                    <article class="stat-card income">
+                        <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
+                        <span>Total Pendapatan</span>
+                        <strong id="totalPendapatan">Rp 0</strong>
+                    </article>
+
+                    <article class="stat-card income-month">
+                        <div class="stat-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                        <span>Pendapatan Bulan Ini</span>
+                        <strong id="pendapatanBulan">Rp 0</strong>
+                    </article>
+
+                    <article class="stat-card occupancy">
+                        <div class="stat-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                        <span>Tingkat Hunian</span>
+                        <strong id="occupancyRate">0%</strong>
+                    </article>
+                </div>
+
+                <div class="panel chart-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Grafik Pendapatan Tahun Berjalan</h3>
+                            <p>Akumulasi pembayaran dengan status MEMBAYAR.</p>
+                        </div>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="chartPendapatan"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================= DENAH ========================= -->
+            <section id="denahPage" class="page hidden">
+                <div class="page-heading between">
+                    <div>
+                        <h2>Denah Petak Terminal</h2>
+                        <p>Visualisasi status petak berdasarkan denah pasar/terminal.</p>
+                    </div>
+
+                    <div class="page-actions">
+                        <select id="modeDenah" aria-label="Mode denah">
+                            <option value="hunian">Mode Terisi / Kosong</option>
+                            <option value="pembayaran">Mode Membayar / Tidak Membayar</option>
+                        </select>
+
+                        <button type="button" id="btnRefreshMap" class="btn btn-primary-soft">
+                            <i class="fa-solid fa-rotate"></i>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div id="legendDenah" class="legend"></div>
+                <div id="terminalMap" class="terminal-map-container"></div>
+            </section>
+
+            <!-- ========================= DATA PETAK ========================= -->
+            <section id="petakPage" class="page hidden">
+                <div class="page-heading between">
+                    <div>
+                        <h2>Data Petak</h2>
+                        <p>Tambah, ubah, arsipkan, dan cari data petak.</p>
+                    </div>
+
+                    <div class="page-actions">
+                        <button type="button" id="btnExportExcel" class="btn btn-success-soft">
+                            <i class="fa-solid fa-file-excel"></i>
+                            Excel
+                        </button>
+                        <button type="button" id="btnExportPDF" class="btn btn-danger-soft">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="searchPetak" placeholder="Cari nomor petak, penyewa, usaha, status...">
+                    </div>
+
+                    <select id="filterBlok">
+                        <option value="">Semua Blok</option>
+                        <option value="A">Blok A</option>
+                        <option value="B">Blok B</option>
+                        <option value="C">Blok C</option>
+                        <option value="D">Blok D</option>
+                        <option value="E">Blok E</option>
+                    </select>
+
+                    <select id="filterStatus">
+                        <option value="">Semua Status Petak</option>
+                        <option value="Terisi">Terisi</option>
+                        <option value="Kosong">Kosong</option>
+                    </select>
+                </div>
+
+                <form id="formPetak" class="panel form-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Form Data Petak</h3>
+                            <p>Gunakan tombol Simpan untuk data baru dan Update untuk perubahan data.</p>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="idPetak">
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="petak">Nomor Petak <span>*</span></label>
+                            <input type="text" id="petak" placeholder="Contoh: 17 / 9a / 67a" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="blok">Blok <span>*</span></label>
+                            <select id="blok" required>
+                                <option value="">Pilih Blok</option>
+                                <option value="A">Blok A</option>
+                                <option value="B">Blok B</option>
+                                <option value="C">Blok C</option>
+                                <option value="D">Blok D</option>
+                                <option value="E">Blok E</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="lantai">Lantai</label>
+                            <select id="lantai">
+                                <option value="Bawah">Bawah</option>
+                                <option value="Atas">Atas</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="penyewa">Nama Penyewa/Pedagang</label>
+                            <input type="text" id="penyewa" placeholder="Nama penyewa">
+                        </div>
+
+                        <div class="field">
+                            <label for="usaha">Jenis Usaha</label>
+                            <input type="text" id="usaha" placeholder="Contoh: sembako, pakaian, kuliner">
+                        </div>
+
+                        <div class="field">
+                            <label for="hp">Nomor HP</label>
+                            <input type="text" id="hp" placeholder="08xxxxxxxxxx">
+                        </div>
+
+                        <div class="field">
+                            <label for="statusPetak">Status Petak</label>
+                            <select id="statusPetak">
+                                <option value="Terisi">Terisi</option>
+                                <option value="Kosong">Kosong</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="setoran">Setoran per Bulan</label>
+                            <input type="number" id="setoran" placeholder="Contoh: 150000" min="0">
+                        </div>
+
+                        <div class="field field-wide">
+                            <label for="catatan">Catatan</label>
+                            <textarea id="catatan" placeholder="Catatan tambahan"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="button-row">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Simpan
+                        </button>
+
+                        <button type="button" id="btnUpdatePetak" class="btn btn-warning-soft">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            Update
+                        </button>
+
+                        <button type="button" id="btnHapusPetak" class="btn btn-danger-soft">
+                            <i class="fa-solid fa-box-archive"></i>
+                            Arsipkan
+                        </button>
+
+                        <button type="button" id="btnResetPetak" class="btn btn-muted">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            Reset
+                        </button>
+                    </div>
+                </form>
+
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>Daftar Petak</h3>
+                        <span id="jumlahDataPetak">0 data</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Petak</th>
+                                    <th>Blok</th>
+                                    <th>Lantai</th>
+                                    <th>Penyewa</th>
+                                    <th>Usaha</th>
+                                    <th>Status</th>
+                                    <th>Setoran</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelPetak"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================= PEMBAYARAN ========================= -->
+            <section id="bayarPage" class="page hidden">
+                <div class="page-heading">
+                    <div>
+                        <h2>Input Pembayaran</h2>
+                        <p>Simpan pembayaran, upload bukti, dan kirim notifikasi email otomatis.</p>
+                    </div>
+                </div>
+
+                <form id="formPembayaran" class="panel form-panel">
+                    <input type="hidden" id="idPembayaran">
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="bayarPetak">Nomor Petak <span>*</span></label>
+                            <input type="text" id="bayarPetak" list="listPetak" placeholder="Ketik nomor petak" required>
+                            <datalist id="listPetak"></datalist>
+                        </div>
+
+                        <div class="field">
+                            <label for="bayarPenyewa">Nama Penyewa</label>
+                            <input type="text" id="bayarPenyewa" placeholder="Akan terisi otomatis jika data ditemukan">
+                        </div>
+
+                        <div class="field">
+                            <label for="tanggalBayar">Tanggal Bayar <span>*</span></label>
+                            <input type="date" id="tanggalBayar" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="periodeBayar">Periode <span>*</span></label>
+                            <input type="text" id="periodeBayar" placeholder="Contoh: Juni 2026" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="nominalBayar">Nominal</label>
+                            <input type="number" id="nominalBayar" placeholder="Contoh: 150000" min="0">
+                        </div>
+
+                        <div class="field">
+                            <label for="statusBayar">Status Pembayaran</label>
+                            <select id="statusBayar">
+                                <option value="MEMBAYAR">MEMBAYAR</option>
+                                <option value="BELUM BAYAR">BELUM BAYAR</option>
+                                <option value="MENUNGGAK">MENUNGGAK</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="buktiBayar">Upload Bukti</label>
+                            <input type="file" id="buktiBayar" accept="image/*,.pdf">
+                            <small id="fileHint">Format: JPG, PNG, PDF. Disarankan maksimal 5 MB.</small>
+                        </div>
+
+                        <div class="field field-wide">
+                            <label for="keteranganBayar">Keterangan</label>
+                            <textarea id="keteranganBayar" placeholder="Keterangan pembayaran"></textarea>
+                        </div>
+                    </div>
+
+                    <div id="filePreview" class="file-preview hidden"></div>
+
+                    <div class="button-row">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                            Simpan Pembayaran
+                        </button>
+
+                        <button type="button" id="btnUpdatePembayaran" class="btn btn-warning-soft">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            Update
+                        </button>
+
+                        <button type="button" id="btnResetBayar" class="btn btn-muted">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            Reset
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ========================= RIWAYAT ========================= -->
+            <section id="riwayatPage" class="page hidden">
+                <div class="page-heading between">
+                    <div>
+                        <h2>Riwayat Pembayaran</h2>
+                        <p>Semua transaksi pembayaran aktif yang tercatat di database.</p>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="searchRiwayat" placeholder="Cari petak, penyewa, periode, status...">
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>Data Pembayaran</h3>
+                        <span id="jumlahDataPembayaran">0 data</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Petak</th>
+                                    <th>Penyewa</th>
+                                    <th>Periode</th>
+                                    <th>Nominal</th>
+                                    <th>Status</th>
+                                    <th>Bukti</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelRiwayat"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================= PENUNGGAK ========================= -->
+            <section id="penunggakPage" class="page hidden">
+                <div class="page-heading">
+                    <div>
+                        <h2>Daftar Penunggak</h2>
+                        <p>Petak terisi dengan status belum bayar atau menunggak.</p>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Petak</th>
+                                    <th>Blok</th>
+                                    <th>Lantai</th>
+                                    <th>Penyewa</th>
+                                    <th>HP</th>
+                                    <th>Bulan Menunggak</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelPenunggak"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="footer">
+                <p>SIPATEN PRO | Sistem Informasi Pengelolaan Petak Terminal</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- ========================= MODAL DETAIL ========================= -->
+    <div id="modalPetak" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-content">
+            <button type="button" id="btnCloseModal" class="modal-close" aria-label="Tutup modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h2 id="modalTitle">Detail Petak</h2>
+            <div id="detailPetak"></div>
+        </div>
+    </div>
+
+    <!-- ========================= LOADING & TOAST ========================= -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-card">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <strong>Memproses data...</strong>
+            <span>Mohon tunggu sebentar.</span>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden">
+        <i id="toastIcon" class="fa-solid fa-circle-info"></i>
+        <span id="toastText"></span>
+    </div>
+
+    <!-- ========================= LIBRARY ========================= -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- ========================= APP SCRIPT ========================= -->
+    <script src="script.js"></script>
+</body>
+
+</html>
